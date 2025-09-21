@@ -1,7 +1,7 @@
 <!--
  * @Author: lucklidi@126.com
  * @Date: 2025-09-21 09:53:45
- * @LastEditTime: 2025-09-21 10:32:37
+ * @LastEditTime: 2025-09-21 17:20:00
  * @LastEditors: lucklidi@126.com
  * @Description: 
  * Copyright (c) 2025 by lucklidi, All Rights Reserved. 
@@ -76,7 +76,7 @@
 #### 1. 克隆项目
 
 ```bash
-git clone https://github.com/your-org/distributed-ai-platform.git
+git clone https://github.com/chuangyeshuo/a4a.git
 cd distributed-ai-platform
 ```
 
@@ -236,8 +236,8 @@ response = requests.post('http://api.example.com/tasks/submit', json={
 
 ## 支持与反馈
 
-- **问题报告**: [GitHub Issues](https://github.com/your-org/distributed-ai-platform/issues)
-- **功能请求**: [GitHub Discussions](https://github.com/your-org/distributed-ai-platform/discussions)
+- **问题报告**: [GitHub Issues](https://github.com/chuangyeshuo/a4a/issues)
+- **功能请求**: [GitHub Discussions](https://github.com/chuangyeshuo/a4a/discussions)
 - **技术支持**: support@distributed-ai.com
 - **社区交流**: [Discord](https://discord.gg/distributed-ai)
 

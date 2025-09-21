@@ -1,0 +1,127 @@
+# 分布式AI服务部署方案配置文件
+
+# 控制层配置
+control_plane:
+  # API服务器配置
+  api_server:
+    host: "0.0.0.0"
+    port: 8080
+    workers: 4
+    log_level: "INFO"
+    
+  # etcd配置
+  etcd:
+    endpoints:
+      - "https://etcd-1.example.com:2379"
+      - "https://etcd-2.example.com:2379"
+      - "https://etcd-3.example.com:2379"
+    ca_cert: "/etc/ssl/etcd/ca.pem"
+    cert_file: "/etc/ssl/etcd/client.pem"
+    key_file: "/etc/ssl/etcd/client-key.pem"
+    
+  # 调度器配置
+  scheduler:
+    algorithm: "custom"
+    node_affinity_weight: 0.3
+    resource_weight: 0.4
+    latency_weight: 0.3
+    
+# Worker节点配置
+worker_node:
+  # 节点资源限制
+  resources:
+    cpu_limit: "80%"
+    memory_limit: "70%"
+    gpu_memory_limit: "50%"
+    
+  # 模型配置
+  models:
+    cache_dir: "/opt/models"
+    max_cache_size: "50GB"
+    download_timeout: 300
+    
+  # 容器运行时
+  runtime:
+    type: "containerd"
+    socket: "/run/containerd/containerd.sock"
+    
+# P2P网络配置
+network:
+  # Tailscale配置
+  tailscale:
+    auth_key: "${TAILSCALE_AUTH_KEY}"
+    hostname_prefix: "ai-worker"
+    
+  # 安全配置
+  security:
+    tls_version: "1.3"
+    cipher_suites:
+      - "TLS_AES_256_GCM_SHA384"
+      - "TLS_CHACHA20_POLY1305_SHA256"
+    
+  # 发现服务
+  discovery:
+    bootstrap_nodes:
+      - "bootstrap-1.example.com:9000"
+      - "bootstrap-2.example.com:9000"
+    heartbeat_interval: 30
+    
+# 监控配置
+monitoring:
+  # Prometheus配置
+  prometheus:
+    scrape_interval: "15s"
+    evaluation_interval: "15s"
+    retention: "30d"
+    
+  # 告警配置
+  alerting:
+    webhook_url: "${ALERT_WEBHOOK_URL}"
+    severity_levels:
+      critical: 1
+      warning: 2
+      info: 3
+      
+  # 指标配置
+  metrics:
+    node_metrics: true
+    task_metrics: true
+    network_metrics: true
+    
+# 客户端配置
+client:
+  # API配置
+  api:
+    base_url: "https://api.example.com"
+    timeout: 30
+    retry_count: 3
+    
+  # 认证配置
+  auth:
+    jwt_secret: "${JWT_SECRET}"
+    token_expire: 3600
+    
+# AI模型配置
+ai_models:
+  # Stable Diffusion配置
+  stable_diffusion:
+    model_id: "runwayml/stable-diffusion-v1-5"
+    device: "cuda"
+    precision: "fp16"
+    max_batch_size: 4
+    
+  # LLaMA配置
+  llama:
+    model_id: "meta-llama/Llama-2-7b-chat-hf"
+    device: "cuda"
+    max_length: 2048
+    temperature: 0.7
+    
+# 日志配置
+logging:
+  level: "INFO"
+  format: "json"
+  output: "stdout"
+  rotation:
+    max_size: "100MB"
+    backup_count: 5

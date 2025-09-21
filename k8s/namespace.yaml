@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: distributed-ai
+  labels:
+    name: distributed-ai
+    app: distributed-ai-platform
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: distributed-ai-monitoring
+  labels:
+    name: distributed-ai-monitoring
+    app: distributed-ai-platform

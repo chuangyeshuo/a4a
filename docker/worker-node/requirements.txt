@@ -1,0 +1,50 @@
+# Web框架
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+
+# Kubernetes客户端
+kubernetes==28.1.0
+
+# 容器运行时
+docker==6.1.3
+
+# 数据库和缓存
+redis==5.0.1
+
+# 消息队列
+pika==1.3.2
+
+# 网络和安全
+requests==2.31.0
+cryptography==41.0.8
+PyJWT==2.8.0
+
+# 监控
+prometheus-client==0.19.0
+psutil==5.9.6
+nvidia-ml-py3==7.352.0
+
+# P2P网络
+aiofiles==23.2.1
+websockets==12.0
+
+# AI模型相关
+huggingface-hub==0.19.4
+safetensors==0.4.1
+
+# 工具库
+python-multipart==0.0.6
+python-dotenv==1.0.0
+pyyaml==6.0.1
+pillow==10.1.0
+
+# 日志
+structlog==23.2.0
+
+# 异步支持
+asyncio-mqtt==0.16.1
+aioredis==2.0.1
+
+# 文件处理
+python-magic==0.4.27

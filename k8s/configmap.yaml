@@ -1,0 +1,171 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: distributed-ai-config
+  namespace: distributed-ai
+data:
+  # 控制层配置
+  control-plane-config.yaml: |
+    server:
+      host: "0.0.0.0"
+      port: 8080
+      workers: 4
+    
+    database:
+      redis_url: "redis://redis:6379/0"
+      mongodb_url: "mongodb://mongodb:27017/distributed_ai"
+    
+    messaging:
+      rabbitmq_url: "amqp://guest:guest@rabbitmq:5672/"
+    
+    security:
+      jwt_secret: "your-jwt-secret-key"
+      jwt_algorithm: "HS256"
+      jwt_expire_hours: 24
+    
+    k8s:
+      namespace: "distributed-ai"
+      worker_image: "distributed-ai/worker:latest"
+    
+    monitoring:
+      prometheus_url: "http://prometheus:9090"
+      metrics_port: 9090
+
+  # Worker节点配置
+  worker-config.yaml: |
+    server:
+      host: "0.0.0.0"
+      port: 8081
+    
+    control_plane:
+      api_url: "http://control-plane:8080"
+      heartbeat_interval: 30
+    
+    runtime:
+      container_runtime: "docker"
+      max_concurrent_tasks: 3
+      model_cache_size: "10GB"
+    
+    p2p:
+      enable: true
+      port: 9001
+      bootstrap_nodes: []
+    
+    monitoring:
+      metrics_port: 9091
+
+  # 客户端API配置
+  client-api-config.yaml: |
+    server:
+      host: "0.0.0.0"
+      port: 8082
+    
+    control_plane:
+      api_url: "http://control-plane:8080"
+    
+    database:
+      redis_url: "redis://redis:6379/1"
+    
+    security:
+      jwt_secret: "your-jwt-secret-key"
+      jwt_algorithm: "HS256"
+    
+    upload:
+      max_file_size: "100MB"
+      allowed_types: ["image/jpeg", "image/png", "text/plain"]
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: distributed-ai-monitoring
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+    
+    rule_files:
+      - "alert_rules.yml"
+    
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets:
+              - alertmanager:9093
+    
+    scrape_configs:
+      - job_name: 'control-plane'
+        static_configs:
+          - targets: ['control-plane.distributed-ai:9090']
+        scrape_interval: 10s
+        metrics_path: /metrics
+      
+      - job_name: 'worker-nodes'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - distributed-ai
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            action: keep
+            regex: worker-node
+          - source_labels: [__meta_kubernetes_pod_ip]
+            target_label: __address__
+            replacement: ${1}:9091
+      
+      - job_name: 'client-api'
+        static_configs:
+          - targets: ['client-api.distributed-ai:9092']
+        scrape_interval: 15s
+
+  alert_rules.yml: |
+    groups:
+      - name: distributed-ai-alerts
+        rules:
+          - alert: ControlPlaneDown
+            expr: up{job="control-plane"} == 0
+            for: 1m
+            labels:
+              severity: critical
+            annotations:
+              summary: "控制层服务不可用"
+              description: "控制层服务已经停止响应超过1分钟"
+          
+          - alert: WorkerNodeDown
+            expr: up{job="worker-nodes"} == 0
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Worker节点离线"
+              description: "Worker节点 {{ $labels.instance }} 已离线超过2分钟"
+          
+          - alert: HighCPUUsage
+            expr: cpu_usage_percent > 85
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "CPU使用率过高"
+              description: "节点 {{ $labels.instance }} CPU使用率超过85%"
+          
+          - alert: HighMemoryUsage
+            expr: memory_usage_percent > 90
+            for: 3m
+            labels:
+              severity: critical
+            annotations:
+              summary: "内存使用率过高"
+              description: "节点 {{ $labels.instance }} 内存使用率超过90%"
+          
+          - alert: TaskFailureRateHigh
+            expr: task_failure_rate > 0.1
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "任务失败率过高"
+              description: "任务失败率超过10%，当前值: {{ $value }}"

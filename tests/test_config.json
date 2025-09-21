@@ -1,0 +1,27 @@
+{
+  "base_url": "http://localhost:8082",
+  "username": "test_user",
+  "password": "test123",
+  "timeout": 30,
+  "test_settings": {
+    "max_concurrent_tasks": 10,
+    "task_timeout": 300,
+    "websocket_timeout": 10,
+    "file_upload_max_size": "10MB"
+  },
+  "test_data": {
+    "image_generation_prompt": "一只赛博朋克风格的猫，高质量，4K分辨率",
+    "text_generation_prompt": "请详细解释分布式计算的核心概念和应用场景",
+    "chat_prompt": "你好，请介绍一下你的功能"
+  },
+  "expected_models": [
+    "stable-diffusion-xl",
+    "llama-3-8b",
+    "test-model"
+  ],
+  "performance_thresholds": {
+    "api_response_time_ms": 1000,
+    "task_submission_time_ms": 2000,
+    "health_check_time_ms": 500
+  }
+}
